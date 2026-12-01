@@ -2,9 +2,10 @@
 
 A one-page site for a custom website-design service, in three stages:
 
-1. **The sealed door.** Near-black, one glow, one button. "Reveal your website" melts into an
+1. **The sealed door.** An animated ASCII landscape, one glow, one button. "Reveal your website" melts into an
    envelope that folds and flies off.
-2. **The reveal.** A circle opens from the envelope's flash and uncovers the rest of the page.
+2. **The reveal.** A soft pulse blooms from the envelope's flash, the door lifts away and the
+   rest of the page slides up from below.
 3. **Pick and brief.** A full-screen carousel of website styles re-colours the whole screen.
    "Choose this style →" glides down to the brief form with the style filled in.
 
@@ -54,7 +55,9 @@ Briefs are always sent in a request body, never in the URL.
 | `app/page.tsx` | Puts the three stages together; hash (`#choose`) and back-button handling |
 | `components/sealed-door.tsx` | Stage 1 |
 | `components/reveal-button.tsx` | Stage 1's envelope button (button and animation only, no form) |
-| `components/reveal-transition.tsx` | Stage 2: circular clip-path reveal with a glowing edge ring |
+| `components/reveal-transition.tsx` | Stage 2: pulse from the flash, then a slide up with a glowing seam |
+| `components/ascii-background.tsx` | Stage 1's animated ASCII background (Canvas2D) |
+| `lib/ascii-preset.ts` | The ASCII look's parameters and source photo |
 | `components/theme-picker.tsx` | Stage 3a: the style carousel and its buttons |
 | `components/brief-form.tsx` | Stage 3b: the brief form, with the envelope submit |
 | `components/brief-summary.tsx` | The live brief summary card |
@@ -66,7 +69,7 @@ Briefs are always sent in a request body, never in the URL.
 
 ## Accessibility and motion
 
-- `prefers-reduced-motion` is respected throughout. The reveal becomes a 200ms crossfade, and the
+- `prefers-reduced-motion` is respected throughout. The reveal becomes a 200ms crossfade, the ASCII background holds a still frame, and the
   envelope skips its flight.
 - The carousel works with the arrow keys, Home and End. Enter or Space on the focused carousel (or
   its focused card) picks that style and moves focus to the form's first field.

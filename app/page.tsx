@@ -15,11 +15,11 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 /**
  * One page, three stages:
  *   1. the sealed door (fixed, full screen), with the envelope reveal button
- *   2. the reveal: a circle opens from the envelope's flash and uncovers stage 3
+ *   2. the reveal: a pulse blooms from the envelope's flash, stage 1 lifts away and stage 3 slides up
  *   3. pick a style (carousel), then the brief form, in normal page flow
  *
  * While the door is shown, stage 3 sits underneath as a fixed, hidden, inert layer. During the
- * reveal it's clipped by the growing circle. Once open it returns to normal flow at scroll 0, so the
+ * reveal it slides up from below the fold. Once open it returns to normal flow at scroll 0, so the
  * switch is seamless, and the door is unmounted.
  */
 export default function Page() {
@@ -67,8 +67,9 @@ export default function Page() {
   const onRevealDone = () => {
     const el = content.current
     if (el) {
-      el.style.clipPath = ""
+      el.style.transform = ""
       el.style.opacity = ""
+      el.style.willChange = ""
     }
     window.scrollTo(0, 0)
     justRevealed.current = true
@@ -122,9 +123,10 @@ export default function Page() {
         className={hidden ? "fixed inset-0 z-20 overflow-hidden" : "relative"}
         style={
           stage === "door"
-            ? { visibility: "hidden" }
+            ? // painted but invisible, so its photos are decoded before the slide starts
+              { opacity: 0, pointerEvents: "none", willChange: "transform, opacity" }
             : stage === "revealing"
-              ? { clipPath: `circle(0% at ${origin.x}px ${origin.y}px)` }
+              ? { willChange: "transform" } // RevealTransition parks it below the fold before the first paint
               : undefined
         }
       >
