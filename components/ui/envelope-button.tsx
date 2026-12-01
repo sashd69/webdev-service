@@ -54,6 +54,11 @@ export interface EnvelopeButtonProps
   ink?: string
   /** Playback speed of the whole sequence. @default 1 */
   tempo?: number
+  /**
+   * Colour of the light: halo, button shadow, sparks, rings, the flying envelope and the flash.
+   * Set it when the pill itself is dark, so the motion still glows. @default the middle gradient stop
+   */
+  glow?: string
   /** Show the check and rings on the pill after the flash. @default true */
   showCheck?: boolean
   wrapperClassName?: string
@@ -91,6 +96,7 @@ export function EnvelopeButton({
   colors = DEFAULT_COLORS,
   ink = "#07070a",
   tempo = 1,
+  glow,
   showCheck = true,
   className,
   wrapperClassName,
@@ -113,7 +119,11 @@ export function EnvelopeButton({
 
   const [c0, c1, c2] = colors
   const gradient = `linear-gradient(110deg, ${c0} 0%, ${c1} 35%, ${c2} 70%, ${c0} 100%)`
-  const sparks = React.useMemo(() => [c0, c1, c2, "#ffffff", "#ffffff"], [c0, c1, c2])
+  const g = glow ?? c1
+  const sparks = React.useMemo(
+    () => (glow ? [glow, glow, "#c7f3ff", "#ffffff", "#ffffff"] : [c0, c1, c2, "#ffffff", "#ffffff"]),
+    [glow, c0, c1, c2]
+  )
 
   React.useEffect(() => {
     return () => {
@@ -351,7 +361,11 @@ export function EnvelopeButton({
       <div
         aria-hidden
         className="eb-halo pointer-events-none absolute -inset-3 rounded-full opacity-35 blur-2xl"
-        style={{ background: `conic-gradient(from 200deg, ${c0}, ${c1}, ${c2}, ${c0})` }}
+        style={{
+          background: glow
+            ? `conic-gradient(from 200deg, ${glow}, transparent 30%, ${glow} 55%, transparent 80%, ${glow})`
+            : `conic-gradient(from 200deg, ${c0}, ${c1}, ${c2}, ${c0})`,
+        }}
       />
       <div ref={wrap} className="relative flex justify-center">
         <button
@@ -364,7 +378,7 @@ export function EnvelopeButton({
             color: ink,
             ["--mx" as string]: "50%",
             ["--my" as string]: "50%",
-            ["--eb-glow" as string]: `color-mix(in srgb, ${c1} 60%, transparent)`,
+            ["--eb-glow" as string]: `color-mix(in srgb, ${g} 60%, transparent)`,
             ...style,
           }}
           className={cn(
@@ -389,12 +403,12 @@ export function EnvelopeButton({
             <path d="M6 12.5l4 4 8-9" pathLength={1} strokeDasharray={1} strokeDashoffset={1} />
           </svg>
           {[0, 1].map((i) => (
-            <span key={i} aria-hidden className="eb-ring pointer-events-none absolute size-14 rounded-full border-2 opacity-0" style={{ borderColor: c1 }} />
+            <span key={i} aria-hidden className="eb-ring pointer-events-none absolute size-14 rounded-full border-2 opacity-0" style={{ borderColor: g }} />
           ))}
         </button>
         <span ref={fly} aria-hidden className="eb-fly pointer-events-none absolute top-1/2 left-1/2 -mt-4 -ml-4 opacity-0">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#07070a" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 10px ${c1})` }}>
-            <rect x="3" y="7" width="18" height="12" rx="2.2" fill={c1} />
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#07070a" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={{ filter: `drop-shadow(0 0 10px ${g})` }}>
+            <rect x="3" y="7" width="18" height="12" rx="2.2" fill={g} />
             <polyline points="3.4,7.6 12,13.6 20.6,7.6" />
           </svg>
         </span>
@@ -407,7 +421,7 @@ export function EnvelopeButton({
               ref={flash}
               aria-hidden
               className="pointer-events-none fixed z-[99] -ml-56 -mt-56 size-[28rem] rounded-full opacity-0"
-              style={{ background: `radial-gradient(circle, #ffffff 0%, ${c1} 25%, transparent 65%)`, mixBlendMode: "plus-lighter" }}
+              style={{ background: `radial-gradient(circle, #ffffff 0%, ${g} 25%, transparent 65%)`, mixBlendMode: "plus-lighter" }}
             />
           </>,
           document.body

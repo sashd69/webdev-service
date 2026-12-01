@@ -2,7 +2,7 @@
 
 A one-page site for a custom website-design service, in three stages:
 
-1. **The sealed door.** An animated ASCII landscape, one glow, one button. "Reveal your website" melts into an
+1. **The sealed door.** An animated ASCII landscape, one glow, one button. "Choose what you want" melts into an
    envelope that folds and flies off.
 2. **The reveal.** A soft pulse blooms from the envelope's flash, the door lifts away and the
    rest of the page slides up from below.
