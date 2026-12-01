@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# STUDIO: reveal, pick, brief
 
-## Getting Started
+A one-page site for a custom website-design service, in three stages:
 
-First, run the development server:
+1. **The sealed door.** Near-black, one glow, one button. "Reveal your website" melts into an
+   envelope that folds and flies off.
+2. **The reveal.** A circle opens from the envelope's flash and uncovers the rest of the page.
+3. **Pick and brief.** A full-screen carousel of website styles re-colours the whole screen.
+   "Choose this style →" glides down to the brief form with the style filled in.
+
+There are no prices anywhere on the site. Pricing is quoted after reading the brief.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Needs Node 20+. Stack: Next.js (App Router), TypeScript, Tailwind CSS v4, shadcn/ui, GSAP,
+framer-motion, lucide-react.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Change the name, styles and images
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Studio name:** `lib/site.ts` → `STUDIO_NAME`.
+- **Styles:** `lib/themes.ts` → `THEMES`. Each entry has an `id`, a `name` (use `\n` to split the
+  headline over two lines), a `tagline` ("FOR …"), an `accent` (the colour the whole page
+  re-grades to), an `image`, `typicalPages`, `typicalWeeks` and a `highlight`.
+  The carousel, the brief chip, the form glow and the timeline estimate all read from this list.
+- **Images:** the `unsplash("<photo-id>")` helper in `lib/themes.ts` builds a portrait crop
+  (`?w=1200&q=80&h=1600&fit=crop`). Swap in any Unsplash photo ID, or a full URL to your own image.
+  If an image fails to load, that card shows a gradient in its accent colour instead.
+- **Timeline estimate:** the style's `typicalWeeks`, plus `WEEKS_PER_FEATURE` (in `lib/themes.ts`)
+  for each feature, plus a little for pages beyond the style's typical count
+  (`estimateWeeks` in `components/brief-summary.tsx`).
 
-## Learn More
+## Connect form submissions
 
-To learn more about Next.js, take a look at the following resources:
+Every brief goes through one function: `submitBrief(data)` in `lib/submit.ts`. Right now it waits
+1.5s and resolves. The comment at the top of that file has drop-in code for:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Formspree:** a single `fetch` POST.
+- **Resend:** a `app/api/brief/route.ts` route handler, so the API key stays on the server.
+- **Supabase:** an insert into a `briefs` table.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If `submitBrief` throws, the form keeps everything the client typed and shows a retry message.
+Briefs are always sent in a request body, never in the URL.
 
-## Deploy on Vercel
+## Where things live
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| File | What it is |
+| --- | --- |
+| `app/page.tsx` | Puts the three stages together; hash (`#choose`) and back-button handling |
+| `components/sealed-door.tsx` | Stage 1 |
+| `components/reveal-button.tsx` | Stage 1's envelope button (button and animation only, no form) |
+| `components/reveal-transition.tsx` | Stage 2: circular clip-path reveal with a glowing edge ring |
+| `components/theme-picker.tsx` | Stage 3a: the style carousel and its buttons |
+| `components/brief-form.tsx` | Stage 3b: the brief form, with the envelope submit |
+| `components/brief-summary.tsx` | The live brief summary card |
+| `components/ui/hero-carousel.tsx` | The provided carousel, with its `\n` escapes restored and a few additive props |
+| `components/ui/envelope-button.tsx` | The envelope animation engine shared by Stage 1 and the brief |
+| `components/ui/envelope-subscribe.tsx` | An email-subscribe form built on that engine (not used on the page) |
+| `components/ui/shiny-button.tsx` | The provided shiny button ("Choose this style →") |
+| `lib/themes.ts`, `lib/submit.ts`, `lib/site.ts` | Data, the submit hook, the name and pricing line |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Accessibility and motion
+
+- `prefers-reduced-motion` is respected throughout. The reveal becomes a 200ms crossfade, and the
+  envelope skips its flight.
+- The carousel works with the arrow keys, Home and End. Enter or Space on the focused carousel (or
+  its focused card) picks that style and moves focus to the form's first field.
+- After the reveal, focus moves to the carousel. The back button returns to the sealed door.

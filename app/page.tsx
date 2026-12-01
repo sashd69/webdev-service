@@ -1,69 +1,143 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import * as React from "react"
+
+import { BriefForm } from "@/components/brief-form"
+import { RevealTransition } from "@/components/reveal-transition"
+import { SealedDoor } from "@/components/sealed-door"
+import { ThemePicker } from "@/components/theme-picker"
+import type { Theme } from "@/lib/themes"
+
+type Stage = "door" | "revealing" | "open"
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
+
+/**
+ * One page, three stages:
+ *   1. the sealed door (fixed, full screen), with the envelope reveal button
+ *   2. the reveal: a circle opens from the envelope's flash and uncovers stage 3
+ *   3. pick a style (carousel), then the brief form, in normal page flow
+ *
+ * While the door is shown, stage 3 sits underneath as a fixed, hidden, inert layer. During the
+ * reveal it's clipped by the growing circle. Once open it returns to normal flow at scroll 0, so the
+ * switch is seamless, and the door is unmounted.
+ */
+export default function Page() {
+  const [stage, setStage] = React.useState<Stage>("door")
+  const [origin, setOrigin] = React.useState({ x: 0, y: 0 })
+  const [theme, setTheme] = React.useState<Theme | null>(null)
+
+  const door = React.useRef<HTMLElement>(null)
+  const content = React.useRef<HTMLDivElement>(null)
+  const picker = React.useRef<HTMLElement>(null)
+  const brief = React.useRef<HTMLElement>(null)
+  const firstField = React.useRef<HTMLInputElement>(null)
+  const justRevealed = React.useRef(false)
+
+  const focusCarousel = () =>
+    picker.current?.querySelector<HTMLElement>('[aria-roledescription="carousel"]')?.focus({ preventScroll: true })
+
+  // Deep links and the back button: #choose / #brief skip the door, no hash shows it again.
+  React.useEffect(() => {
+    const sync = () => {
+      if (location.hash === "#choose" || location.hash === "#brief") setStage("open")
+      else {
+        setStage("door")
+        window.scrollTo(0, 0)
+      }
+    }
+    if (location.hash) sync()
+    window.addEventListener("popstate", sync)
+    return () => window.removeEventListener("popstate", sync)
+  }, [])
+
+  // No page scroll until the door is open.
+  React.useEffect(() => {
+    document.documentElement.style.overflow = stage === "open" ? "" : "hidden"
+    return () => {
+      document.documentElement.style.overflow = ""
+    }
+  }, [stage])
+
+  const onRevealed = (at: { x: number; y: number }) => {
+    setOrigin(at)
+    setStage("revealing")
+  }
+
+  const onRevealDone = () => {
+    const el = content.current
+    if (el) {
+      el.style.clipPath = ""
+      el.style.opacity = ""
+    }
+    window.scrollTo(0, 0)
+    justRevealed.current = true
+    setStage("open")
+    history.pushState(null, "", "#choose")
+  }
+
+  // After the reveal commits (door unmounted, stage 3 back in flow), hand focus to the carousel.
+  React.useEffect(() => {
+    if (stage !== "open" || !justRevealed.current) return
+    justRevealed.current = false
+    focusCarousel()
+  }, [stage])
+
+  const scrollToEl = (el: HTMLElement | null, then?: () => void) => {
+    if (!el) return
+    const smooth = !reducedMotion()
+    el.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" })
+    if (!then) return
+    if (!smooth) return then()
+    let fired = false
+    const go = () => {
+      if (fired) return
+      fired = true
+      window.removeEventListener("scrollend", go)
+      then()
+    }
+    window.addEventListener("scrollend", go, { once: true })
+    window.setTimeout(go, 1200) // browsers without scrollend
+  }
+
+  const choose = (t: Theme) => {
+    setTheme(t)
+    // let the pulse land, then glide down to the brief and put the caret in the first field
+    window.setTimeout(
+      () => scrollToEl(brief.current, () => firstField.current?.focus({ preventScroll: true })),
+      reducedMotion() ? 0 : 280
+    )
+  }
+
+  const changeStyle = () => scrollToEl(picker.current, focusCarousel)
+
+  const hidden = stage !== "open"
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+    <>
+      <div
+        ref={content}
+        inert={stage === "door"}
+        aria-hidden={stage === "door" ? true : undefined}
+        className={hidden ? "fixed inset-0 z-20 overflow-hidden" : "relative"}
+        style={
+          stage === "door"
+            ? { visibility: "hidden" }
+            : stage === "revealing"
+              ? { clipPath: `circle(0% at ${origin.x}px ${origin.y}px)` }
+              : undefined
+        }
+      >
+        <main>
+          <ThemePicker ref={picker} onChoose={choose} />
+          <BriefForm ref={brief} theme={theme} onChangeStyle={changeStyle} firstFieldRef={firstField} />
+        </main>
+      </div>
+
+      {stage !== "open" ? <SealedDoor ref={door} onRevealed={onRevealed} /> : null}
+      {stage === "revealing" ? (
+        <RevealTransition origin={origin} cover={door} target={content} onDone={onRevealDone} />
+      ) : null}
+    </>
+  )
 }
