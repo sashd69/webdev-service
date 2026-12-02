@@ -49,7 +49,7 @@ export function SealedDoor({ ref, onRevealed }: SealedDoorProps) {
 
       <div className="relative flex flex-col items-center gap-6">
         <RevealButton onRevealed={onRevealed} />
-        <p className="font-mono text-xs tracking-[0.12em] text-white/60">Something is being built for you.</p>
+        <p className="max-w-[80vw] text-center font-mono text-xs tracking-[0.12em] text-white/60">Something is being built for you.</p>
       </div>
     </section>
   )

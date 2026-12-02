@@ -210,7 +210,7 @@ export function RevealButton({ onRevealed, label = "Choose what you want" }: Rev
         aria-disabled={busy}
         className={cn(
           "reveal-pill group relative grid h-14 w-full place-items-center overflow-hidden rounded-[28px] px-6",
-          "font-mono text-[13px] font-semibold tracking-[0.14em] text-[#e6e2ff] uppercase",
+          "font-mono text-[12px] font-semibold tracking-[0.1em] whitespace-nowrap text-[#e6e2ff] uppercase sm:text-[13px] sm:tracking-[0.14em]",
           "border border-white/12 transition-[border-color] hover:border-white/25",
           "shadow-[inset_0_1px_0_rgb(255_255_255/0.07),0_0_0_1px_rgb(157_140_255/0.08),0_14px_44px_-16px_rgb(157_140_255/0.6)]",
           "outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b9adff]"
