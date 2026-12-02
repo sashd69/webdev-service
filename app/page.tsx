@@ -14,8 +14,8 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 
 /**
  * One page, three stages:
- *   1. the sealed door (fixed, full screen), with the envelope reveal button
- *   2. the reveal: a pulse blooms from the envelope's flash, stage 1 lifts away and stage 3 slides up
+ *   1. the sealed door (fixed, full screen), with the dissolving reveal button
+ *   2. the reveal: a pulse blooms where the button dissolved, stage 1 lifts away and stage 3 slides up
  *   3. pick a style (carousel), then the brief form, in normal page flow
  *
  * While the door is shown, stage 3 sits underneath as a fixed, hidden, inert layer. During the

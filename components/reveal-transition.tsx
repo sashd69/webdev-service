@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react"
 gsap.registerPlugin(useGSAP)
 
 export interface RevealTransitionProps {
-  /** Where the pulse blooms from (the envelope's flash), in viewport pixels. */
+  /** Where the pulse blooms from (the dissolved button's centre), in viewport pixels. */
   origin: { x: number; y: number }
   /** Stage 1: pulses once, then lifts away. */
   cover: React.RefObject<HTMLElement | null>
@@ -19,7 +19,7 @@ export interface RevealTransitionProps {
 /**
  * Stage 2: a smooth slide with a pulse.
  *
- *   0.00s  a soft light pulse blooms from the flash, and a second, wider one follows it
+ *   0.00s  a soft light pulse blooms from that point, and a second, wider one follows it
  *   0.10s  Stage 1 breathes in once, then lifts up and fades, with a slight parallax
  *   0.15s  Stage 3 glides up from below, a glowing seam riding its top edge
  *  ~1.30s  done: everything is cleared and Stage 3 is back in normal flow

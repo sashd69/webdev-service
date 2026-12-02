@@ -2,9 +2,9 @@
 
 A one-page site for a custom website-design service, in three stages:
 
-1. **The sealed door.** An animated ASCII landscape, one glow, one button. "Choose what you want" melts into an
-   envelope that folds and flies off.
-2. **The reveal.** A soft pulse blooms from the envelope's flash, the door lifts away and the
+1. **The sealed door.** An animated ASCII landscape, one glow, one button. "Choose what you want"
+   dissolves left to right into drifting violet and white light.
+2. **The reveal.** A soft pulse blooms where the button dissolved, the door lifts away and the
    rest of the page slides up from below.
 3. **Pick and brief.** A full-screen carousel of website styles re-colours the whole screen.
    "Choose this style →" glides down to the brief form with the style filled in.
@@ -54,7 +54,7 @@ Briefs are always sent in a request body, never in the URL.
 | --- | --- |
 | `app/page.tsx` | Puts the three stages together; hash (`#choose`) and back-button handling |
 | `components/sealed-door.tsx` | Stage 1 |
-| `components/reveal-button.tsx` | Stage 1's envelope button (button and animation only, no form) |
+| `components/reveal-button.tsx` | Stage 1's dark pill button and its dissolve-into-light animation |
 | `components/reveal-transition.tsx` | Stage 2: pulse from the flash, then a slide up with a glowing seam |
 | `components/ascii-background.tsx` | Stage 1's animated ASCII background (Canvas2D) |
 | `lib/ascii-preset.ts` | The ASCII look's parameters and source photo |
@@ -62,15 +62,15 @@ Briefs are always sent in a request body, never in the URL.
 | `components/brief-form.tsx` | Stage 3b: the brief form, with the envelope submit |
 | `components/brief-summary.tsx` | The live brief summary card |
 | `components/ui/hero-carousel.tsx` | The provided carousel, with its `\n` escapes restored and a few additive props |
-| `components/ui/envelope-button.tsx` | The envelope animation engine shared by Stage 1 and the brief |
+| `components/ui/envelope-button.tsx` | The envelope animation used by the brief's Send button |
 | `components/ui/envelope-subscribe.tsx` | An email-subscribe form built on that engine (not used on the page) |
 | `components/ui/shiny-button.tsx` | The provided shiny button ("Choose this style →") |
 | `lib/themes.ts`, `lib/submit.ts`, `lib/site.ts` | Data, the submit hook, the name and pricing line |
 
 ## Accessibility and motion
 
-- `prefers-reduced-motion` is respected throughout. The reveal becomes a 200ms crossfade, the ASCII background holds a still frame, and the
-  envelope skips its flight.
+- `prefers-reduced-motion` is respected throughout. The reveal becomes a 200ms crossfade, the ASCII background holds a still frame, the Stage 1
+  button simply fades, and the brief's envelope skips its flight.
 - The carousel works with the arrow keys, Home and End. Enter or Space on the focused carousel (or
   its focused card) picks that style and moves focus to the form's first field.
 - After the reveal, focus moves to the carousel. The back button returns to the sealed door.

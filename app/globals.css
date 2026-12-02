@@ -146,7 +146,25 @@ html {
   50% { transform: scale(1.06) rotate(8deg); opacity: 1; }
 }
 
+/* Stage 1 button: a slow sheen drifting through the dark pill, and a breathing halo */
+.reveal-pill {
+  animation: reveal-sheen 7s linear infinite;
+}
+.reveal-halo {
+  animation: reveal-breathe 4.4s ease-in-out infinite;
+}
+
+@keyframes reveal-sheen {
+  to { background-position: 250% 0; }
+}
+
+@keyframes reveal-breathe {
+  0%, 100% { opacity: 0.3; transform: scale(0.97); }
+  50% { opacity: 0.55; transform: scale(1.04); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .door-glow { animation: none; }
+  .reveal-pill, .reveal-halo { animation: none; }
   html { scroll-behavior: auto; }
 }
